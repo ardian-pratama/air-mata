@@ -5,7 +5,7 @@ import {
   Sequence,
   random,
   staticFile,
-  useCurrentFrame,
+  useCurrentFrame
 } from 'remotion';
 import defaultLyricsData from './data/lyrics.json';
 import {
@@ -13,13 +13,23 @@ import {
   resolvePhotos,
   type LyricLineItem,
   type MainProps,
-  type PhotoSlots,
+  type PhotoSlots
 } from './config/media';
-import { H, SCENES, TOTAL_FRAMES, TRANSITION_HALF, W, type SceneConfig } from './config/timeline';
+import {
+  H,
+  SCENES,
+  TOTAL_FRAMES,
+  TRANSITION_HALF,
+  W,
+  type SceneConfig
+} from './config/timeline';
 import { loadProjectFonts } from './design/fonts';
 import { SAFE_AREA } from './design/tokens';
 import { clampInterpolate } from './design/motion';
-import { SceneMetaContext, SceneStartContext } from './context/SceneStartContext';
+import {
+  SceneMetaContext,
+  SceneStartContext
+} from './context/SceneStartContext';
 import { Transition, getSceneZIndex } from './transitions/Transition';
 import { FilmGrainAndVignette } from './components/fx';
 import { SCENE_COMPONENTS } from './scenes';
@@ -37,7 +47,7 @@ const SceneWrapper: React.FC<SceneWrapperProps> = ({
   seqStart,
   lyrics,
   photos,
-  photoDim,
+  photoDim
 }) => {
   const seqLocalFrame = useCurrentFrame();
   const globalFrame = seqStart + seqLocalFrame;
@@ -49,7 +59,7 @@ const SceneWrapper: React.FC<SceneWrapperProps> = ({
       scene,
       sceneStart: scene.start,
       seqStart,
-      dur: scene.dur,
+      dur: scene.dur
     }),
     [scene, seqStart]
   );
@@ -58,7 +68,7 @@ const SceneWrapper: React.FC<SceneWrapperProps> = ({
     () => ({
       lyrics,
       photos,
-      photoDim,
+      photoDim
     }),
     [lyrics, photos, photoDim]
   );
@@ -86,7 +96,7 @@ export const Main: React.FC<MainProps> = ({
   lyrics,
   photos,
   photoDim = DEFAULT_PHOTO_DIM,
-  showSafeArea = false,
+  showSafeArea = false
 }) => {
   const globalFrame = useCurrentFrame();
 
@@ -95,14 +105,44 @@ export const Main: React.FC<MainProps> = ({
   }, []);
 
   const activeLyrics = lyrics ?? defaultLyricsData.lines;
-  const resolvedPhotos = useMemo(() => resolvePhotos(photos), [photos]);
+  const resolvedPhotos = useMemo(() => {
+    const source = resolvePhotos(photos);
 
-  const shutterBoundary = SCENES[8].end;   // S09 -> S10 (frame 658)
-  const glitchBoundary = SCENES[11].end;   // S12 -> S13 (frame 858)
+    const resolvePhoto = (path: string | null): string | null => {
+      if (!path) return null;
+
+      // Pertahankan URL eksternal
+      if (/^https?:\/\//i.test(path)) {
+        return path;
+      }
+
+      // Aset lokal harus diambil dari folder public
+      const cleanPath = path.replace(/^\/+/, '').replace(/^public\//, '');
+
+      return staticFile(cleanPath);
+    };
+
+    return {
+      wallpaper: resolvePhoto(source.wallpaper),
+      messages: resolvePhoto(source.messages),
+      notes: resolvePhoto(source.notes),
+      water: resolvePhoto(source.water),
+      album: resolvePhoto(source.album),
+      camera: resolvePhoto(source.camera),
+      gallery: source.gallery
+        .map(path => resolvePhoto(path))
+        .filter((path): path is string => path !== null)
+    };
+  }, [photos]);
+
+  const shutterBoundary = SCENES[8].end; // S09 -> S10 (frame 658)
+  const glitchBoundary = SCENES[11].end; // S12 -> S13 (frame 858)
   const hitFlashBoundary = SCENES[14].end; // S15 -> S16 (frame 1058, 17.64 dtk)
 
-  const isShutterBlack = globalFrame >= shutterBoundary - 1 && globalFrame <= shutterBoundary + 1;
-  const isGlitchFrame = globalFrame >= glitchBoundary - 3 && globalFrame <= glitchBoundary + 2;
+  const isShutterBlack =
+    globalFrame >= shutterBoundary - 1 && globalFrame <= shutterBoundary + 1;
+  const isGlitchFrame =
+    globalFrame >= glitchBoundary - 3 && globalFrame <= glitchBoundary + 2;
   const hitFlashDist = globalFrame - hitFlashBoundary;
   const hitFlashOp =
     hitFlashDist >= -1 && hitFlashDist <= 10
@@ -114,7 +154,7 @@ export const Main: React.FC<MainProps> = ({
       {/* Audio dipasang satu kali sesuai ARCHITECTURE.md */}
       <Audio src={staticFile('audio/air-mata.mp3')} />
 
-      {SCENES.map((scene) => {
+      {SCENES.map(scene => {
         const seqStart = Math.max(0, scene.start - TRANSITION_HALF);
         const seqEnd = Math.min(
           TOTAL_FRAMES,
@@ -124,8 +164,19 @@ export const Main: React.FC<MainProps> = ({
         const zIndex = getSceneZIndex(scene, globalFrame);
 
         return (
-          <div key={scene.id} style={{ position: 'absolute', inset: 0, zIndex, pointerEvents: 'none' }}>
-            <Sequence from={seqStart} durationInFrames={seqDur}>
+          <div
+            key={scene.id}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              zIndex,
+              pointerEvents: 'none'
+            }}
+          >
+            <Sequence
+              from={seqStart}
+              durationInFrames={seqDur}
+            >
               <SceneWrapper
                 scene={scene}
                 seqStart={seqStart}
@@ -140,12 +191,20 @@ export const Main: React.FC<MainProps> = ({
 
       {/* SHUTTER: 3 frame hitam pekat di batas S09→S10 (frame 658) */}
       {isShutterBlack && (
-        <AbsoluteFill style={{ backgroundColor: '#000000', zIndex: 70, pointerEvents: 'none' }} />
+        <AbsoluteFill
+          style={{
+            backgroundColor: '#000000',
+            zIndex: 70,
+            pointerEvents: 'none'
+          }}
+        />
       )}
 
       {/* GLITCH: 6 frame slice RGB & scanline jitter di batas S12→S13 (frame 858) */}
       {isGlitchFrame && (
-        <AbsoluteFill style={{ zIndex: 72, pointerEvents: 'none', overflow: 'hidden' }}>
+        <AbsoluteFill
+          style={{ zIndex: 72, pointerEvents: 'none', overflow: 'hidden' }}
+        >
           {Array.from({ length: 10 }).map((_, i) => {
             const y = (i / 10) * H;
             const h = H / 10;
@@ -154,8 +213,8 @@ export const Main: React.FC<MainProps> = ({
               i % 3 === 0
                 ? 'rgba(255,59,48,0.42)'
                 : i % 3 === 1
-                ? 'rgba(10,132,255,0.42)'
-                : 'rgba(244,247,250,0.28)';
+                  ? 'rgba(10,132,255,0.42)'
+                  : 'rgba(244,247,250,0.28)';
             return (
               <div
                 key={i}
@@ -166,7 +225,7 @@ export const Main: React.FC<MainProps> = ({
                   width: W + 240,
                   height: h - 4,
                   backgroundColor: color,
-                  mixBlendMode: 'screen',
+                  mixBlendMode: 'screen'
                 }}
               />
             );
@@ -174,7 +233,7 @@ export const Main: React.FC<MainProps> = ({
           <AbsoluteFill
             style={{
               backgroundImage:
-                'repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 3px, rgba(255,255,255,0.06) 4px, rgba(255,255,255,0.06) 6px)',
+                'repeating-linear-gradient(0deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 3px, rgba(255,255,255,0.06) 4px, rgba(255,255,255,0.06) 6px)'
             }}
           />
         </AbsoluteFill>
@@ -188,7 +247,7 @@ export const Main: React.FC<MainProps> = ({
               'radial-gradient(circle at 50% 50%, #FFFFFF 0%, #A9C7E0 65%, rgba(10,132,255,0.4) 100%)',
             opacity: hitFlashOp,
             zIndex: 74,
-            pointerEvents: 'none',
+            pointerEvents: 'none'
           }}
         />
       )}
@@ -205,7 +264,7 @@ export const Main: React.FC<MainProps> = ({
               left: SAFE_AREA.left,
               right: SAFE_AREA.right,
               border: '3px dashed rgba(255,180,92,0.85)',
-              backgroundColor: 'rgba(255,180,92,0.06)',
+              backgroundColor: 'rgba(255,180,92,0.06)'
             }}
           />
         </AbsoluteFill>
