@@ -1,0 +1,25 @@
+{
+  "name": "air-mata-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Video lirik kinetic typography iOS (16 scene, 1920x1080 @60fps, Remotion v4)",
+  "scripts": {
+    "start": "remotion studio src/index.ts",
+    "check:lyrics": "node scripts/check-lyrics.mjs",
+    "typecheck": "tsc --noEmit",
+    "render:stills": "node scripts/render-stills.mjs",
+    "render": "remotion render src/index.ts Main out/video.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.220",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.220"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.6.3"
+  }
+}

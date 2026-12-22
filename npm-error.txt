@@ -1,0 +1,33 @@
+npm verb cli /usr/bin/node /usr/bin/npm
+npm info using npm@9.2.0
+npm info using node@v22.22.1
+npm verb title npm i
+npm verb argv "i" "--no-audit" "--no-fund" "--loglevel" "verbose"
+npm verb logfile logs-max:10 dir:/root/.npm/_logs/2026-12-22T08_38_51_672Z-
+npm verb logfile /root/.npm/_logs/2026-12-22T08_38_51_672Z-debug-0.log
+npm http fetch GET 200 https://registry.npmjs.org/@babel%2ftypes 95ms (cache hit)
+npm verb stack TypeError: Invalid Version: 
+npm verb stack     at new SemVer (/usr/share/nodejs/semver/classes/semver.js:38:13)
+npm verb stack     at compare (/usr/share/nodejs/semver/functions/compare.js:3:32)
+npm verb stack     at Object.gte (/usr/share/nodejs/semver/functions/gte.js:2:30)
+npm verb stack     at Node.canDedupe (/usr/share/nodejs/@npmcli/arborist/lib/node.js:1081:32)
+npm verb stack     at PlaceDep.pruneDedupable (/usr/share/nodejs/@npmcli/arborist/lib/place-dep.js:425:14)
+npm verb stack     at new PlaceDep (/usr/share/nodejs/@npmcli/arborist/lib/place-dep.js:277:14)
+npm verb stack     at /usr/share/nodejs/@npmcli/arborist/lib/arborist/build-ideal-tree.js:942:31
+npm verb stack     at Array.map (<anonymous>)
+npm verb stack     at [buildDepStep] (/usr/share/nodejs/@npmcli/arborist/lib/arborist/build-ideal-tree.js:942:8)
+npm verb stack     at async Arborist.buildIdealTree (/usr/share/nodejs/@npmcli/arborist/lib/arborist/build-ideal-tree.js:206:7)
+npm verb cwd /data/data/com.termux/files/home/storage/projects/air-mata-remotion
+npm verb Linux 6.17.0-PRoot-Distro
+npm verb node v22.22.1
+npm verb npm  v9.2.0
+npm ERR! Invalid Version: 
+npm verb exit 1
+npm verb unfinished npm timer reify 1797928732002
+npm verb unfinished npm timer reify:loadTrees 1797928732017
+npm verb unfinished npm timer idealTree:buildDeps 1797928732724
+npm verb unfinished npm timer idealTree:node_modules/@babel/helper-module-imports 1797928732729
+npm verb code 1
+
+npm ERR! A complete log of this run can be found in:
+npm ERR!     /root/.npm/_logs/2026-12-22T08_38_51_672Z-debug-0.log

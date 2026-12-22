@@ -1,0 +1,1 @@
+# Opsional: letakkan foto lokal di sini dan referensikan via staticFile('photos/nama.jpg') di src/config/media.ts
